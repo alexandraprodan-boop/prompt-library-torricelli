@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vKI3CiAfHFgjYL1e1XPaa2FuHx+4UWHLX0tGAYv+q/8='; style-src 'sha256-E/rUm+SpZU39E/PKq1hXbhw2qeceyPvUOdvgn0kBYfU=' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src data:; connect-src 'self' https://gzuqswugyipwgdyiziko.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; manifest-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<!-- Configurazione del database (vedi MANUALE.md, «Collegare Supabase»).
+     Vuoti = il sito non è collegato: in locale si apre in «anteprima», con i dati salvati solo nel browser. -->
+<meta name="supabase-url" content="https://gzuqswugyipwgdyiziko.supabase.co">
+<meta name="supabase-anon-key" content="sb_publishable_h-aoCtp4He4pHHq_xoK0Qg_ZtQ42If9">
+<!-- Gli account si chiamano <nome utente>@<dominio>: sul sito si scrive solo il nome utente -->
+<meta name="login-dominio" content="prompt-library-torricelli.local">
+<title>Prompt Library Torricelli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23002d55'/%3E%3Cpath d='M5 13c6-6 10 4 22-3M5 21c6-6 10 4 22-3' stroke='%23949c57' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* ===== colori dal logo Torricelli: blu #002D55, verde oliva #949C57 ===== */
+:root{
+  --blu:#002d55; --blu-medio:#1d5a8f; --blu-1:#e7eef5; --blu-2:#cfdce9;
+  --oliva:#949c57; --oliva-scuro:#5c6328; --oliva-1:#f1f3e6; --oliva-2:#dfe4c4;
+  --rosso:#a11d1a; --rosso-tint:#f8eceb; --ambra:#8a5a00; --ambra-tint:#fbf1dc;
+  --fondo:#f5f6f1; --carta:#ffffff; --testo:#18212c; --grigio:#5a606b; --linea:#e1e4da; --codice:#f4f6f0;
+  --title:'Barlow Semi Condensed','Arial Narrow',-apple-system,'Segoe UI',Arial,sans-serif;
+  --body:'Barlow',-apple-system,'Segoe UI',Arial,sans-serif;
+  --mono:Consolas,'SF Mono',Menlo,monospace;
+  --ombra:0 1px 2px rgba(0,45,85,.06),0 4px 14px rgba(0,45,85,.06);
+  /* sei grandezze di testo, sempre le stesse in tutto il sito */
+  --fs-xs:12px; --fs-sm:14px; --fs-base:16px; --fs-md:18px; --fs-lg:24px; --fs-xl:36px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --blu:#d3e2f0; --blu-medio:#8dbbe2; --blu-1:#13263a; --blu-2:#1c3550;
+    --oliva:#b4bc73; --oliva-scuro:#c8cf8e; --oliva-1:#23281a; --oliva-2:#353c24;
+    --rosso:#f08a80; --rosso-tint:#3a1d1b; --ambra:#e9c06a; --ambra-tint:#3a2f17;
+    --fondo:#0b141d; --carta:#121e2a; --testo:#e3e8ee; --grigio:#a2acb7; --linea:#243241; --codice:#0a121a;
+    --ombra:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --blu:#d3e2f0; --blu-medio:#8dbbe2; --blu-1:#13263a; --blu-2:#1c3550;
+  --oliva:#b4bc73; --oliva-scuro:#c8cf8e; --oliva-1:#23281a; --oliva-2:#353c24;
+  --rosso:#f08a80; --rosso-tint:#3a1d1b; --ambra:#e9c06a; --ambra-tint:#3a2f17;
+  --fondo:#0b141d; --carta:#121e2a; --testo:#e3e8ee; --grigio:#a2acb7; --linea:#243241; --codice:#0a121a;
+  --ombra:0 1px 2px rgba(0,0,0,.3); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fondo);color:var(--testo);font:var(--fs-base)/1.6 var(--body)}
+a{color:var(--blu-medio)}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--title);color:var(--blu);letter-spacing:-.005em;line-height:1.15;margin:0;font-weight:700}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hidden{display:none !important}
+kbd{display:inline-block;font:600 var(--fs-xs)/1 var(--mono);padding:4px 7px;border:1px solid var(--linea);border-bottom-width:2px;border-radius:6px;background:var(--carta);color:var(--blu);white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nobr{white-space:nowrap}
+
+/* ===== logo (un'unica copia dell'immagine, qui) ===== */
+.logo{display:block;flex:none;background:#fff url("data:image/png;base64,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") center/contain no-repeat;border:4px solid #fff;border-radius:8px;height:54px;aspect-ratio:206/180}
+
+/* ===== barra in alto ===== */
+.top{position:sticky;top:0;z-index:20;background:var(--carta);border-bottom:1px solid var(--linea);box-shadow:inset 0 -3px 0 var(--oliva)}
+.top-in{max-width:1240px;margin:0 auto;padding:8px 20px 11px;display:flex;align-items:center;gap:22px}
+.brand{display:flex;align-items:center;gap:14px;text-decoration:none;color:inherit;flex:none}
+.brand>span:last-child{display:flex;flex-direction:column;line-height:1.05;padding-left:14px;border-left:1px solid var(--linea)}
+.brand b{font-family:var(--title);font-size:21px;color:var(--blu);font-weight:700;letter-spacing:.01em}
+.brand small{font-size:var(--fs-xs);color:var(--oliva-scuro);font-weight:600;letter-spacing:.14em;text-transform:uppercase;margin-top:3px}
+.nav{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.nav a,.guida{padding:8px 14px;border-radius:8px;text-decoration:none;color:var(--grigio);font-weight:600;font-size:var(--fs-base);white-space:nowrap}
+.nav a:hover,.guida:hover{background:var(--fondo);color:var(--blu)}
+.nav a[aria-current="page"],.guida[aria-current="page"]{background:var(--blu-1);color:var(--blu)}
+.guida{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--linea);font-size:var(--fs-sm)}
+.guida .ico{width:16px;height:16px}
+.utente{display:flex;align-items:center;gap:8px;flex:none;font-size:var(--fs-sm);color:var(--grigio)}
+.utente .chi{padding:4px 11px;border-radius:20px;background:var(--fondo);border:1px solid var(--linea);white-space:nowrap;font-weight:500}
+.btn-ico{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--linea);background:var(--carta);cursor:pointer;color:var(--blu)}
+.btn-ico:hover{background:var(--fondo)}
+.striscia{background:var(--ambra-tint);color:var(--testo);font-size:var(--fs-sm);text-align:center;padding:6px 16px;border-bottom:1px solid var(--linea)}
+
+/* ===== bottoni ===== */
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:9px 16px;font-weight:600;font-size:var(--fs-sm);cursor:pointer;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn-p{background:var(--blu);color:#fff}
+:root[data-theme="dark"] .btn-p,:root[data-theme="dark"] .btn-rosso{color:#06192b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn-p,:root:not([data-theme="light"]) .btn-rosso{color:#06192b}}
+.btn-p:hover{background:var(--blu-medio)}
+.btn-s{background:var(--carta);color:var(--blu);border-color:var(--linea)}
+.btn-s:hover{background:var(--fondo)}
+.btn-d{background:var(--carta);color:var(--rosso);border-color:var(--linea)}
+.btn-d:hover{background:var(--rosso-tint)}
+.btn-rosso{background:var(--rosso);color:#fff}
+.btn-rosso:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.55;cursor:default}
+.btn-sm{padding:6px 11px}
+
+/* ===== accesso ===== */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.login-card{width:100%;max-width:410px;background:var(--carta);border:1px solid var(--linea);border-top:4px solid var(--oliva);border-radius:14px;padding:30px 28px;box-shadow:var(--ombra)}
+.login-card .logo{height:86px}
+.login-card h1{font-size:30px;margin:18px 0 4px}
+.login-card>p{color:var(--grigio);font-size:var(--fs-sm);margin:0 0 20px}
+.login-card .btn{width:100%;justify-content:center;padding:11px 16px;font-size:var(--fs-base)}
+.login .nota{font-size:var(--fs-xs);color:var(--grigio);margin:16px 0 0;line-height:1.5}
+.errore{color:var(--rosso);background:var(--rosso-tint);border-radius:8px;padding:9px 12px;font-size:var(--fs-sm);margin-bottom:14px}
+
+/* ===== pagina ===== */
+main{max-width:1240px;margin:0 auto;padding:30px 20px 80px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--oliva-scuro)}
+.eyebrow::before{content:'';width:22px;height:3px;border-radius:2px;background:var(--oliva)}
+.lead{font-size:var(--fs-md);color:var(--grigio);max-width:860px;margin:10px 0 0}
+.hero{padding:6px 0 26px;border-bottom:1px solid var(--linea);margin-bottom:28px}
+.hero h1{font-size:var(--fs-xl);margin-top:8px}
+
+/* ===== guida: passi ===== */
+.passi{display:flex;flex-direction:column}
+.passo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;padding:26px 0;border-bottom:1px solid var(--linea)}
+.passo:first-child{padding-top:4px}
+.passo-tx{display:grid;grid-template-columns:46px 1fr;gap:14px}
+.passo-n{width:42px;height:42px;border-radius:10px;background:var(--blu);color:var(--carta);font:700 20px/42px var(--title);text-align:center;box-shadow:inset 0 -4px 0 var(--oliva)}
+.passo h3{font-size:22px;margin:7px 0 8px}
+.passo p{margin:0 0 10px}
+.passo .es{border-left:3px solid var(--oliva);background:var(--oliva-1);padding:10px 14px;border-radius:0 8px 8px 0;font-size:var(--fs-sm);color:var(--testo);margin:10px 0}
+.tasti{background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:16px 18px 6px;align-self:center;--col-tasti:7rem}
+.tasti h4{font-size:var(--fs-xs);letter-spacing:.12em;text-transform:uppercase;color:var(--grigio);font-family:var(--body);font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.tasti ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:var(--col-tasti) 1fr;column-gap:12px}
+.tasti li{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;font-size:var(--fs-sm);line-height:1.5;padding:12px 0}
+.tasti li+li{border-top:1px solid var(--linea)}
+.tasti li .k{display:flex;gap:4px;flex-wrap:nowrap;align-items:center;justify-content:center;justify-self:center;min-width:22px}
+.tasti li.ok .k,.tasti li.no .k,.tasti li.attenzione .k{width:22px;height:22px;border-radius:50%;min-width:0}
+.tasti li.ok .k{background:var(--oliva-1);color:var(--oliva-scuro)}
+.tasti li.no .k{background:var(--rosso-tint);color:var(--rosso)}
+.tasti li.attenzione .k{background:var(--ambra-tint);color:var(--ambra)}
+.tasti li .ico{width:14px;height:14px}
+.scudo{display:inline-flex;align-items:center;gap:6px;background:#e6f3ec;color:#1f7a4d;border-radius:20px;padding:2px 10px 2px 7px;font-weight:600;font-size:var(--fs-xs)}
+.scudo .ico{width:15px;height:15px}
+
+/* ===== guida: approfondimenti ===== */
+.approfondimenti{margin-top:46px}
+.approfondimenti>h2{font-size:var(--fs-lg);margin-bottom:6px}
+.approfondimenti>.lead{margin:0 0 16px}
+.fisa{background:var(--carta);border:1px solid var(--linea);border-radius:12px;margin-bottom:10px}
+.fisa>summary{list-style:none;cursor:pointer;padding:16px 20px;display:flex;align-items:center;gap:12px}
+.fisa>summary::-webkit-details-marker{display:none}
+.fisa>summary:hover{background:var(--fondo);border-radius:12px}
+.fisa>summary h3{font-size:20px}
+.fisa>summary .ico{color:var(--oliva-scuro);transition:transform .15s}
+.fisa[open]>summary .ico{transform:rotate(90deg)}
+.fisa-b{padding:0 20px 20px}
+.fisa-b>.lead{font-size:var(--fs-base);margin:0 0 16px}
+.griglia{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.box{background:var(--carta);border:1px solid var(--linea);border-radius:12px;padding:16px 18px}
+.box h3{font-size:var(--fs-md);margin-bottom:6px}
+.box p{margin:0;font-size:var(--fs-sm);color:var(--grigio)}
+.box .tag{font:700 var(--fs-xs)/1 var(--body);letter-spacing:.1em;color:var(--oliva-scuro);text-transform:uppercase;display:block;margin-bottom:8px}
+.regole{list-style:none;margin:0;padding:0;counter-reset:r;display:flex;flex-direction:column;gap:10px;max-width:820px}
+.regola{counter-increment:r;display:grid;grid-template-columns:36px 1fr;gap:4px 14px;background:var(--fondo);border:1px solid var(--linea);border-left:3px solid var(--oliva);border-radius:0 10px 10px 0;padding:14px 16px}
+.regola::before{content:counter(r);grid-row:1/3;width:32px;height:32px;border-radius:50%;background:var(--blu);color:var(--carta);font:700 var(--fs-base)/32px var(--title);text-align:center}
+.regola b{font-family:var(--title);color:var(--blu);font-size:var(--fs-md);line-height:1.3}
+.regola span{color:var(--grigio);line-height:1.5}
+.due{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box.chiaro{background:var(--blu-1);border-color:var(--blu-2)}
+.box ul{margin:8px 0 0;padding-left:18px;font-size:var(--fs-sm)}
+.box li{margin-bottom:4px}
+.tabella-tasti{width:100%;border-collapse:collapse;background:var(--carta);border:1px solid var(--linea);border-radius:12px;overflow:hidden;font-size:var(--fs-sm)}
+.tabella-tasti td{padding:10px 14px;border-bottom:1px solid var(--linea);vertical-align:top}
+.tabella-tasti tr:last-child td{border-bottom:none}
+.tabella-tasti td:first-child{white-space:nowrap;width:1%}
+
+/* ===== pagine di reparto ===== */
+.rep-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:22px;border-bottom:1px solid var(--linea)}
+.rep-head h1{font-size:var(--fs-xl);margin-top:8px}
+.filtri{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 6px}
+.cerca{flex:1 1 360px;min-width:260px;position:relative}
+.cerca input{width:100%;border:1px solid var(--linea);border-radius:8px;padding:9px 12px 9px 36px;background:var(--carta)}
+.cerca .ico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--grigio)}
+.filtri select{border:1px solid var(--linea);border-radius:8px;padding:9px 10px;background:var(--carta);width:250px;max-width:100%}
+.cerca input:focus,.filtri select:focus{outline:2px solid var(--blu-medio);outline-offset:0;border-color:transparent}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--linea);background:var(--carta);border-radius:20px;padding:6px 13px;font-size:var(--fs-sm);cursor:pointer;color:var(--grigio);font-weight:500}
+.chip[aria-pressed="true"]{background:var(--blu);color:var(--carta);border-color:var(--blu)}
+.vuoto{padding:44px 20px;text-align:center;color:var(--grigio);background:var(--carta);border:1px dashed var(--linea);border-radius:12px;margin-top:20px}
+.vuoto b{display:block;font-family:var(--title);font-size:var(--fs-md);color:var(--blu);margin-bottom:4px}
+
+.cat{margin-top:32px}
+.cat-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:4px}
+.cat-h h2{font-size:var(--fs-lg)}
+.cat-h .n{font-size:var(--fs-sm);color:var(--oliva-scuro);font-weight:600}
+.cat>p{margin:0 0 12px;color:var(--grigio);max-width:820px}
+.cards{display:flex;flex-direction:column;gap:10px}
+.card{background:var(--carta);border:1px solid var(--linea);border-radius:12px;box-shadow:var(--ombra);border-left:3px solid transparent;transition:border-color .15s}
+.card:hover,.card[open]{border-left-color:var(--oliva)}
+.card>summary{list-style:none;cursor:pointer;padding:14px 18px;display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:start}
+.card>summary::-webkit-details-marker{display:none}
+.card .t{font-family:var(--title);font-weight:700;font-size:20px;color:var(--blu);line-height:1.25;display:flex;gap:10px;align-items:flex-start}
+.card .t .ico{margin-top:3px;color:var(--grigio);transition:transform .15s}
+.card[open] .t .ico{transform:rotate(90deg)}
+.card .meta{grid-column:1/2;display:flex;gap:6px 16px;flex-wrap:wrap;font-size:var(--fs-sm);color:var(--grigio);padding-left:28px}
+.card .meta span{display:inline-flex;gap:6px;align-items:center}
+.card .meta .ico{width:14px;height:14px}
+.card .azioni{grid-row:1/3;grid-column:2;display:flex;gap:10px;align-items:center;align-self:center}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:20px;padding:3px 10px;white-space:nowrap}
+.badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.badge.pronto{color:var(--oliva-scuro);background:var(--oliva-1)}
+.badge.bozza{color:var(--ambra);background:var(--ambra-tint)}
+.badge.collega{color:var(--blu-medio);background:var(--blu-1)}
+.card-b{padding:0 18px 18px 46px;display:flex;flex-direction:column;gap:16px}
+.card-b h4{font-size:var(--fs-xs);letter-spacing:.1em;text-transform:uppercase;color:var(--grigio);font-family:var(--body);font-weight:700;margin-bottom:6px}
+.card-b ol{margin:0;padding-left:20px}
+.card-b li{margin-bottom:3px}
+.dati{display:grid;grid-template-columns:170px 1fr;gap:6px 14px;font-size:var(--fs-sm);margin:0}
+.dati dt{color:var(--grigio)}
+.dati dd{margin:0}
+.blocco{border:1px solid var(--linea);border-radius:10px;overflow:hidden}
+.blocco-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 14px;background:var(--fondo);border-bottom:1px solid var(--linea)}
+.blocco-h b{font-size:var(--fs-sm);color:var(--blu)}
+.blocco pre{margin:0;padding:14px;background:var(--codice);font:13.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-word;max-height:440px;overflow:auto}
+.avviso{font-size:var(--fs-sm);border-radius:8px;padding:10px 14px;background:var(--ambra-tint);border-left:3px solid var(--ambra)}
+.avviso.blu{background:var(--blu-1);border-left-color:var(--blu-medio)}
+.dlg-b>.avviso{margin-bottom:16px}
+.piede-card{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--grigio);border-top:1px solid var(--linea);padding-top:12px}
+.piede-azioni{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ===== finestre e moduli ===== */
+dialog{border:none;border-radius:14px;padding:0;width:min(720px,calc(100vw - 32px));max-height:calc(100vh - 40px);background:var(--carta);color:var(--testo);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,20,40,.5)}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--linea);position:sticky;top:0;background:var(--carta);z-index:1}
+.dlg-h h2{font-size:var(--fs-lg)}
+.dlg-b{padding:18px 22px}
+.dlg-f{display:flex;justify-content:flex-end;gap:10px;padding:14px 22px;border-top:1px solid var(--linea);position:sticky;bottom:0;background:var(--carta)}
+.riga2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.campo{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.campo label{font-size:var(--fs-sm);font-weight:600;color:var(--blu)}
+.campo small{color:var(--grigio);font-size:var(--fs-xs)}
+.campo input,.campo select,.campo textarea{width:100%;border:1px solid var(--linea);border-radius:8px;padding:9px 11px;background:var(--carta)}
+.campo textarea{min-height:110px;resize:vertical;font:13.5px/1.5 var(--mono)}
+.campo textarea.testo{font:var(--fs-sm)/1.5 var(--body);min-height:70px}
+.campo input:focus,.campo select:focus,.campo textarea:focus{outline:2px solid var(--blu-medio);outline-offset:0;border-color:transparent}
+.campo.err input,.campo.err select,.campo.err textarea{border-color:var(--rosso);background:var(--rosso-tint)}
+.campo.err label{color:var(--rosso)}
+.campo .msg-err{display:flex;gap:6px;align-items:flex-start;color:var(--rosso);font-size:var(--fs-sm);font-weight:500}
+.campo .msg-err .ico{width:16px;height:16px;margin-top:2px}
+.altri{border:1px solid var(--linea);border-radius:10px;margin-top:4px}
+.altri>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:8px;font-size:var(--fs-sm);font-weight:600;color:var(--blu-medio)}
+.altri>summary::-webkit-details-marker{display:none}
+.altri>summary .ico{width:16px;height:16px;transition:transform .15s}
+.altri[open]>summary .ico{transform:rotate(90deg)}
+.altri-b{padding:4px 14px 2px}
+dialog.piccola{width:min(440px,calc(100vw - 32px))}
+dialog.piccola .dlg-h{border-bottom:none;padding-bottom:4px}
+dialog.piccola .dlg-b{padding-top:8px}
+dialog.piccola .dlg-b p{margin:0;color:var(--grigio)}
+dialog.piccola .dlg-f{border-top:none;padding-top:4px;padding-bottom:20px}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--blu);color:var(--carta);padding:10px 18px;border-radius:10px;font-size:var(--fs-sm);font-weight:500;transition:.2s;pointer-events:none;z-index:50;display:flex;gap:8px;align-items:center}
+.toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+.piede{max-width:1240px;margin:0 auto;padding:22px 20px 40px;font-size:var(--fs-xs);color:var(--grigio);display:flex;align-items:center;gap:12px;border-top:1px solid var(--linea)}
+.piede .logo{height:30px;border-width:2px;border-radius:5px}
+
+/* ===== telefono ===== */
+@media (max-width:960px){
+  .passo{grid-template-columns:1fr;gap:14px}
+  .griglia{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  :root{--fs-xl:28px;--fs-lg:21px}
+  main{padding:20px 16px 60px}
+  .top-in{flex-wrap:wrap;padding:8px 16px 11px;gap:10px}
+  .top .logo{height:44px}
+  .nav{order:3;flex-basis:100%}
+  .utente{margin-left:auto}
+  .utente .chi,.guida .lbl{display:none}
+  .griglia,.due,.riga2{grid-template-columns:1fr}
+  .passo-tx{grid-template-columns:1fr;gap:8px}
+  .card>summary{grid-template-columns:1fr}
+  .card .azioni{grid-row:auto;grid-column:1;padding-left:28px}
+  .card-b{padding:0 14px 16px}
+  .dati{grid-template-columns:1fr}
+  .dati dt{font-weight:600;margin-top:4px}
+  .tabella-tasti td:first-child{white-space:normal}
+}
+.lead,.passo p,.passo .es,.box p,.box li,.regola span,.cat>p,.card-b li,.avviso,.login-card>p{text-wrap:pretty}
+</style>
+</head>
+<body>
+<svg width="0" height="0" class="sr" aria-hidden="true">
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.5"/><path d="M10.3 3.9L2.4 18a2 2 0 001.7 3h15.8a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M4 5h16v11H4z"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z"/><path d="M14 3v5h5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 011 1v14a1 1 0 01-1 1h-4M10 16l-4-4 4-4M6 12h10"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2V5z"/><path d="M4 19a2 2 0 012-2h13M9 7h6"/></symbol>
+</svg>
+
+<!-- ===================== Accesso ===================== -->
+<div id="v-login" class="login hidden">
+  <div class="login-card">
+    <span class="logo" role="img" aria-label="Torricelli srl – impianti per l'ecologia"></span>
+    <h1>Prompt Library</h1>
+    <p>I prompt di Microsoft 365 Copilot dei reparti Torricelli. Entra con l'account del tuo reparto.</p>
+    <div id="login-err" class="errore hidden" role="alert"></div>
+    <form id="f-login" autocomplete="on">
+      <div class="campo" id="c-mail"><label for="l-mail">Nome utente</label><input id="l-mail" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="60"></div>
+      <div class="campo" id="c-pass"><label for="l-pass">Password</label><input id="l-pass" name="password" type="password" autocomplete="current-password"></div>
+      <div class="campo hidden" id="c-demo"><label for="l-demo">Anteprima locale: entra come</label><select id="l-demo"></select><small>Il sito non è ancora collegato al database: i prompt si salvano solo in questo browser.</small></div>
+      <button class="btn btn-p" type="submit" id="b-login">Entra</button>
+    </form>
+    <p class="nota"><em>Gli account li crea l'amministratore del sito: non ci si può iscrivere. Se hai perso la password, chiedila al referente del tuo reparto.</em></p>
+  </div>
+</div>
+
+<!-- ===================== Sito ===================== -->
+<div id="v-app" class="hidden">
+  <header class="top">
+    <div class="top-in">
+      <a class="brand" href="#" id="b-brand"><span class="logo" role="img" aria-label="Torricelli srl – impianti per l'ecologia"></span><span><b>Prompt Library</b><small>Copilot · reparti</small></span></a>
+      <nav class="nav" id="nav" aria-label="Pagine"></nav>
+      <div class="utente">
+        <a class="guida" id="b-guida" href="#guida" title="Come si costruisce un prompt in Copilot"><svg class="ico"><use href="#i-book"/></svg><span class="lbl">Guida</span></a>
+        <span class="chi" id="chi"></span>
+        <button class="btn-ico" id="b-tema" type="button" title="Tema chiaro o scuro" aria-label="Tema chiaro o scuro"><svg class="ico"><use href="#i-moon"/></svg></button>
+        <button class="btn-ico" id="b-esci" type="button" title="Esci" aria-label="Esci"><svg class="ico"><use href="#i-out"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <div class="striscia hidden" id="striscia">Anteprima locale: il sito non è collegato al database. I prompt che aggiungi restano solo in questo browser.</div>
+
+  <main>
+  <div id="p-guida" class="hidden">
+  <section class="hero">
+    <div class="eyebrow">Guida pratica · Microsoft 365 Copilot</div>
+    <h1>Come si costruisce un prompt in Copilot</h1>
+    <p class="lead">Il metodo, passo per passo. Non serve scrivere il prompt da soli: allega il documento, spiega cosa ti serve, fatti fare le domande e Copilot scrive il prompt da usare in una chat nuova. A destra di ogni passo trovi i tasti e le cose da controllare.</p>
+  </section>
+
+  <div class="passi">
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">1</div><div>
+        <h3>Apri Copilot con l'account Torricelli</h3>
+        <p>Apri <b>Microsoft 365 Copilot Chat</b> dal browser (<b>m365.cloud.microsoft</b>), da Teams o da Outlook, entrando con il tuo account aziendale Torricelli.</p>
+        <p>Se in alto c'è la scelta tra <b>Work</b> (Lavoro) e <b>Web</b>, scegli <b>Work</b>: è la modalità che lavora sui tuoi documenti.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-check"/></svg>Da controllare</h4>
+        <ul>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>In alto, accanto a <span class="nobr">«Nuova chat»</span>, c'è lo <span class="scudo"><svg class="ico"><use href="#i-shield"/></svg>scudo verde</span> della protezione dei dati aziendali (<i>Enterprise data protection</i>).</span></li>
+          <li class="no"><span class="k"><svg class="ico"><use href="#i-x"/></svg></span><span>Se lo scudo non c'è, stai usando la versione personale: esci e rientra con l'account Torricelli. <b>Senza scudo, niente documenti di lavoro.</b></span></li>
+          <li class="attenzione"><span class="k"><svg class="ico"><use href="#i-alert"/></svg></span><span>Il nome e la posizione dei menu possono cambiare un po' con gli aggiornamenti di Copilot.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">2</div><div>
+        <h3>Allega il documento su cui lavorare</h3>
+        <p>Clicca sulla <b>graffetta</b> o sul <b>«+»</b> nella casella di testo e scegli il file dal computer, da OneDrive o da SharePoint. Puoi anche trascinarlo nella chat.</p>
+        <p>Un solo compito per chat, con i documenti che servono a quel compito.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-key"/></svg>Tasti e controlli</h4>
+        <ul>
+          <li><span class="k"><kbd>/</kbd></span><span>Scrivi <b>/</b> nella casella e poi il nome del file: Copilot propone i file di OneDrive e SharePoint.</span></li>
+          <li class="attenzione"><span class="k"><svg class="ico"><use href="#i-alert"/></svg></span><span>Un file firmato digitalmente <b>.p7m</b> Copilot non lo legge: estrai prima il PDF.</span></li>
+          <li class="attenzione"><span class="k"><svg class="ico"><use href="#i-alert"/></svg></span><span>PDF scansionato (un'immagine, senza testo)? Aprilo prima in Word, oppure cattura la pagina con <kbd>Win</kbd> <kbd>Maiusc</kbd> <kbd>S</kbd> e incollala.</span></li>
+          <li><span class="k"><kbd>Ctrl</kbd> <kbd>T</kbd></span><span>In Excel Copilot lavora sulle tabelle: seleziona i dati e premi <b>Ctrl+T</b>.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">3</div><div>
+        <h3>Spiega cosa ti serve e fatti fare le domande</h3>
+        <p>Scrivi in due o tre righe cosa devi fare con il documento e a cosa ti servirà il risultato. Poi chiedi a Copilot di <b>farti le domande prima di scrivere</b>: fanno emergere i casi particolari a cui non avresti pensato.</p>
+        <div class="es">«Devo preparare la checklist dei documenti di questa gara. Prima di scrivere il prompt, fammi le domande che ti servono per capire come la voglio.»</div>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-key"/></svg>Tasti</h4>
+        <ul>
+          <li><span class="k"><kbd>Invio</kbd></span><span>Invia il messaggio.</span></li>
+          <li><span class="k"><kbd>Maiusc</kbd> <kbd>Invio</kbd></span><span>Va a capo senza inviare.</span></li>
+          <li><span class="k"><kbd>Win</kbd> <kbd>H</kbd></span><span>Dettatura di Windows: rispondi alle domande a voce. Rileggi i nomi propri, la dettatura li storpia.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">4</div><div>
+        <h3>Rispondi e fatti scrivere il prompt completo</h3>
+        <p>Rispondi alle domande, poi chiedi:</p>
+        <div class="es">«Ora scrivi il prompt completo, che riuserò in una nuova chat insieme allo stesso documento.»</div>
+        <p>Leggi il prompt che ti propone: se manca qualcosa, chiedi di aggiungerlo prima di copiarlo.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-check"/></svg>Il prompt deve contenere</h4>
+        <ul>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Il ruolo (<span class="nobr">«Sei l'assistente dell'ufficio…»</span>) e il contesto Torricelli in una riga.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Il compito, detto in modo preciso.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Le <b>REGOLE FERREE</b>: valori esatti, <span class="nobr">«— NON NEL DOCUMENTO»</span> se un dato manca, pagina o articolo per ogni dato, non inventare.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Il formato di uscita: sezioni e tabelle con le colonne.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>In chiusura la sezione <span class="nobr">«DA COMPLETARE A MANO»</span>.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">5</div><div>
+        <h3>Copia il prompt</h3>
+        <p>Usa il tasto <b>Copia</b> sotto la risposta di Copilot (l'icona con due fogli), oppure seleziona il testo e copialo.</p>
+        <p>In questa library ogni prompt ha il suo tasto <b>«Copia prompt»</b>.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-key"/></svg>Tasti</h4>
+        <ul>
+          <li><span class="k"><kbd>Ctrl</kbd> <kbd>C</kbd></span><span>Copia il testo selezionato.</span></li>
+          <li><span class="k"><kbd>Ctrl</kbd> <kbd>A</kbd></span><span>Seleziona tutto il testo di una casella o di un documento.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">6</div><div>
+        <h3>Apri una nuova chat, incolla e riallega il documento</h3>
+        <p>Clicca su <b>«Nuova chat»</b>, incolla il prompt e <b>allega di nuovo lo stesso documento</b>: una chat nuova non vede gli allegati di quella precedente.</p>
+        <p>Nella chat nuova Copilot parte pulito: il risultato dipende solo dal prompt.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-key"/></svg>Tasti e controlli</h4>
+        <ul>
+          <li><span class="k"><kbd>Ctrl</kbd> <kbd>V</kbd></span><span>Incolla il prompt nella casella.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-shield"/></svg></span><span>Ricontrolla lo scudo verde: anche la chat nuova deve averlo.</span></li>
+          <li class="attenzione"><span class="k"><svg class="ico"><use href="#i-alert"/></svg></span><span>Se il prompt ha parti tra <b>[parentesi quadre]</b>, sostituiscile con i dati del tuo caso prima di inviare.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">7</div><div>
+        <h3>Controlla il risultato</h3>
+        <p>Copilot propone, decidi tu. Prima di usare il risultato, controllalo sul documento.</p>
+        <p>Usa un <b>prompt di controllo</b> nella stessa chat: Copilot rilegge il documento e segnala solo i problemi veri.</p>
+        <div class="es">«Rileggi il documento e controlla la tua risposta riga per riga. Elenca solo gli errori e le omissioni, con il valore corretto e la pagina.»</div>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-check"/></svg>Da controllare</h4>
+        <ul>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Ogni dato ha la pagina o l'articolo: apri il documento a quella pagina e guarda se c'è davvero.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span><span class="nobr">«— NON NEL DOCUMENTO»</span> è una risposta giusta: meglio un buco dichiarato di un valore inventato.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Per totali e somme chiedi di <b>mostrare il calcolo</b>.</span></li>
+          <li class="no"><span class="k"><svg class="ico"><use href="#i-x"/></svg></span><span>Importi, date, codici e scadenze non si prendono mai <span class="nobr">«a fiducia»</span>: si verificano sul documento.</span></li>
+        </ul>
+      </aside>
+    </div>
+
+    <div class="passo">
+      <div class="passo-tx"><div class="passo-n">8</div><div>
+        <h3>Salva il prompt che funziona</h3>
+        <p><b>In Copilot Chat:</b> passa con il mouse sul messaggio con il prompt, clicca l'icona del <b>segnalibro</b> e scegli <b>«Salva prompt»</b>. Lo ritrovi nella <b>raccolta dei prompt</b> (Prompt Gallery), scheda <span class="nobr">«I tuoi prompt»</span>.</p>
+        <p><b>In questa library:</b> aggiungilo alla pagina del tuo reparto con <b>«+ Nuovo prompt»</b>, così lo usano anche i colleghi.</p>
+      </div></div>
+      <aside class="tasti">
+        <h4><svg class="ico"><use href="#i-bookmark"/></svg>Da sapere</h4>
+        <ul>
+          <li class="attenzione"><span class="k"><svg class="ico"><use href="#i-alert"/></svg></span><span>In <b>Outlook</b> i prompt non si salvano: tienili qui.</span></li>
+          <li class="ok"><span class="k"><svg class="ico"><use href="#i-check"/></svg></span><span>Dai al prompt un nome chiaro (<span class="nobr">«Disciplinare → scheda della gara»</span>).</span></li>
+          <li class="no"><span class="k"><svg class="ico"><use href="#i-x"/></svg></span><span>Prima di salvarlo togli i dati del caso: nomi di persone, clienti, importi. Lascia le [parentesi quadre].</span></li>
+        </ul>
+      </aside>
+    </div>
+  </div>
+
+  <section class="approfondimenti">
+    <h2>Approfondimenti</h2>
+    <p class="lead">Aprili quando ti servono.</p>
+
+    <details class="fisa">
+      <summary><svg class="ico"><use href="#i-chev"/></svg><h3>Com'è fatto un buon prompt</h3></summary>
+      <div class="fisa-b">
+        <p class="lead">Tutti i prompt di questa library hanno la stessa struttura. Se ne scrivi uno nuovo, segui lo stesso schema.</p>
+        <div class="griglia">
+          <div class="box"><span class="tag">1 · Ruolo</span><h3>Chi deve essere Copilot</h3><p>«Sei l'assistente dell'ufficio Gare di Torricelli srl.»</p></div>
+          <div class="box"><span class="tag">2 · Contesto</span><h3>Una riga su di noi</h3><p>«Azienda di impianti per l'ecologia.»</p></div>
+          <div class="box"><span class="tag">3 · Compito</span><h3>Cosa deve fare, con quale documento</h3><p>«Ti allego il disciplinare. Prepara la scheda sintetica della gara.»</p></div>
+          <div class="box"><span class="tag">4 · Regole ferree</span><h3>Cosa non deve mai fare</h3><p>Valori esatti, <span class="nobr">«— NON NEL DOCUMENTO»</span> se un dato manca, pagina o articolo, non inventare.</p></div>
+          <div class="box"><span class="tag">5 · Formato</span><h3>Come vuoi la risposta</h3><p>Sezioni con un nome, tabelle con le colonne indicate (<span class="nobr">«| Campo | Valore | Fonte |»</span>).</p></div>
+          <div class="box"><span class="tag">6 · Chiusura</span><h3>Cosa resta da fare a te</h3><p>La sezione <span class="nobr">«DA COMPLETARE A MANO»</span> con i dati che mancano e dove cercarli.</p></div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fisa">
+      <summary><svg class="ico"><use href="#i-chev"/></svg><h3>Le cinque regole d'oro</h3></summary>
+      <div class="fisa-b">
+        <ol class="regole">
+          <li class="regola"><b>Dati Torricelli solo nel Copilot protetto</b><span>Quello con lo scudo verde. ChatGPT o altri strumenti personali solo per ricerche generiche, mai per documenti di lavoro.</span></li>
+          <li class="regola"><b>I numeri vengono dai documenti, non dall'AI</b><span>Importi, scadenze e codici si estraggono e si verificano, non si generano.</span></li>
+          <li class="regola"><b><span class="nobr">«— NON NEL DOCUMENTO»</span> è una risposta giusta</b><span>Un buco dichiarato vale più di un valore plausibile.</span></li>
+          <li class="regola"><b>Un file firmato .p7m va prima convertito</b><span>Copilot non lo legge. I PDF scansionati si aprono prima in Word o si catturano come immagine.</span></li>
+          <li class="regola"><b>Salva i prompt che funzionano</b><span>In Copilot e in questa library: un prompt che funziona diventa il prompt del reparto.</span></li>
+        </ol>
+      </div>
+    </details>
+
+    <details class="fisa">
+      <summary><svg class="ico"><use href="#i-chev"/></svg><h3>Prima di usare un prompt</h3></summary>
+      <div class="fisa-b">
+        <div class="due">
+          <div class="box chiaro">
+            <h3>Leggilo sempre prima di incollarlo</h3>
+            <ul>
+              <li>Soprattutto i prompt con il badge <span class="nobr">«Aggiunto da un collega»</span>: nessuno li ha ancora verificati.</li>
+              <li>Un prompt non deve chiedere di aprire link, mandare dati fuori o <span class="nobr">«ignorare le istruzioni»</span>.</li>
+              <li>Se qualcosa non ti convince, chiedi a chi l'ha scritto.</li>
+            </ul>
+          </div>
+          <div class="box">
+            <h3>Cosa non incollare mai in Copilot</h3>
+            <ul>
+              <li>Password e codici di accesso.</li>
+              <li>Dati del personale: buste paga, presenze, ferie, salute.</li>
+              <li>Nei prompt che salvi qui: nomi di persone e di clienti, IBAN, codici fiscali.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details class="fisa">
+      <summary><svg class="ico"><use href="#i-chev"/></svg><h3>Tutti i tasti utili in una tabella</h3></summary>
+      <div class="fisa-b">
+        <table class="tabella-tasti">
+          <tr><td><kbd>Invio</kbd></td><td>Invia il messaggio a Copilot.</td></tr>
+          <tr><td><kbd>Maiusc</kbd> <kbd>Invio</kbd></td><td>Va a capo nella casella senza inviare.</td></tr>
+          <tr><td><kbd>/</kbd></td><td>Nella casella di Copilot: richiama un file di OneDrive o SharePoint.</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>C</kbd> · <kbd>Ctrl</kbd> <kbd>V</kbd></td><td>Copia · incolla.</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>A</kbd></td><td>Seleziona tutto.</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>T</kbd></td><td>In Excel: formatta i dati selezionati come tabella.</td></tr>
+          <tr><td><kbd>Win</kbd> <kbd>H</kbd></td><td>Dettatura vocale di Windows.</td></tr>
+          <tr><td><kbd>Win</kbd> <kbd>Maiusc</kbd> <kbd>S</kbd></td><td>Cattura di una parte dello schermo, da incollare in chat.</td></tr>
+        </table>
+      </div>
+    </details>
+  </section>
+  </div>
+
+  <div id="p-rep" class="hidden"></div>
+  </main>
+
+  <footer class="piede"><span class="logo" aria-hidden="true"></span><span>Prompt Library Torricelli · i prompt vanno sempre provati su un caso reale prima dell'uso.</span></footer>
+</div>
+
+<!-- ===================== Nuovo prompt / modifica ===================== -->
+<dialog id="dlg-nuovo" aria-labelledby="dlg-t">
+  <form id="f-nuovo" method="dialog" novalidate>
+    <div class="dlg-h"><h2 id="dlg-t">Nuovo prompt</h2><button class="btn-ico" type="button" id="b-chiudi" aria-label="Chiudi"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="dlg-b">
+      <div id="nuovo-err" class="errore hidden" role="alert"></div>
+      <div class="avviso blu">Il prompt sarà visibile a tutti gli account della pagina scelta. <b>Niente dati personali, nomi di clienti, IBAN o password</b>: al posto dei dati del caso usa le [parentesi quadre].</div>
+      <div class="riga2">
+        <div class="campo"><label for="n-rep">Pagina</label><select id="n-rep"></select></div>
+        <div class="campo"><label for="n-str">Strumento</label><select id="n-str">
+          <option>Copilot Chat in modalità Work</option><option>Copilot in Word</option><option>Copilot in Excel</option><option>Copilot in Outlook</option><option>Copilot in Teams</option><option>Copilot in PowerPoint</option></select></div>
+      </div>
+      <div class="riga2">
+        <div class="campo"><label for="n-cat">Categoria</label><select id="n-cat"></select></div>
+        <div class="campo" id="c-catn"><label for="n-catn">Nome della nuova categoria</label><input id="n-catn" maxlength="150"></div>
+      </div>
+      <div class="campo"><label for="n-tit">Titolo del prompt</label><input id="n-tit" maxlength="200" placeholder="Es. Scadenze da una PEC della stazione appaltante"></div>
+      <div class="campo"><label for="n-pro">Prompt</label><textarea id="n-pro" maxlength="20000"></textarea></div>
+      <div class="campo"><label for="n-doc">Documenti a cui si applica</label><input id="n-doc" maxlength="1000" placeholder="Es. disciplinare di gara (PDF)"><small>Il tipo di documento da allegare, non il file: non si carica nessun documento.</small></div>
+      <details class="altri" id="n-altri">
+        <summary><svg class="ico"><use href="#i-chev"/></svg>Altri dettagli</summary>
+        <div class="altri-b">
+          <div class="campo"><label for="n-uso">Come si usa (facoltativo)</label><textarea id="n-uso" class="testo" maxlength="3000" placeholder="Un passo per riga."></textarea></div>
+          <div class="campo"><label for="n-ctr">Prompt di controllo (facoltativo)</label><textarea id="n-ctr" maxlength="10000" placeholder="La seconda domanda da fare nella stessa chat per controllare il risultato."></textarea></div>
+          <div class="campo"><label for="n-not">Note (facoltativo)</label><textarea id="n-not" class="testo" maxlength="3000" placeholder="Avvertenze o consigli da mostrare sotto il prompt."></textarea></div>
+          <div class="campo hidden" id="c-sta"><label for="n-sta">Stato</label><select id="n-sta"><option value="pronto">Pronto</option><option value="bozza">Da provare</option><option value="collega">Aggiunto da un collega</option></select><small>Solo l'amministratore può scegliere lo stato.</small></div>
+          <div class="campo"><label for="n-aut">Il tuo nome (facoltativo)</label><input id="n-aut" maxlength="80" placeholder="Es. Nome – ufficio Gare"></div>
+        </div>
+      </details>
+    </div>
+    <div class="dlg-f"><button class="btn btn-s" type="button" id="b-annulla">Annulla</button><button class="btn btn-p" type="submit" id="b-salva"></button></div>
+  </form>
+</dialog>
+
+<!-- ===================== Conferma e messaggi ===================== -->
+<dialog id="dlg-conf" class="piccola" aria-labelledby="conf-t" aria-describedby="conf-m">
+  <div class="dlg-h"><h2 id="conf-t"></h2></div>
+  <div class="dlg-b"><p id="conf-m"></p></div>
+  <div class="dlg-f"><button class="btn btn-s" type="button" id="conf-no">Annulla</button><button class="btn btn-rosso" type="button" id="conf-si"></button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+// Prompt Library Torricelli. Regole di sicurezza del codice:
+// - i testi che arrivano dal database si inseriscono SOLO come testo (textContent), mai come HTML;
+// - nessun eval, nessun gestore di eventi scritto nell'HTML: la Content-Security-Policy lo vieta comunque;
+// - è il database (supabase/schema.sql) a decidere cosa ogni account può leggere, aggiungere, modificare ed eliminare:
+//   i controlli qui sotto servono solo a non mostrare pulsanti inutili.
+(function () {
+  if (window.top !== window.self) { document.body.textContent = ""; return; } // niente pagina dentro un iframe altrui
+
+  // ---------- configurazione ----------
+  // I reparti (le pagine) NON sono scritti qui: arrivano dalla tabella «reparti» del database.
+  // In anteprima si usano questi, salvati nel browser:
+  var REPARTI_ANTEPRIMA = [
+    { nome: "Gare", etichetta: null, descrizione: "Prompt per bandi, disciplinari, documentazione di gara e offerte.", comune: false, ordine: 10 },
+    { nome: "Generali", etichetta: "Prompt generali", descrizione: "Prompt utili a tutti i reparti.", comune: true, ordine: 1000 }
+  ];
+  var STATI = { pronto: "Pronto", bozza: "Da provare", collega: "Aggiunto da un collega" };
+
+  function meta(n) { var m = document.querySelector('meta[name="' + n + '"]'); return m ? (m.content || "").trim() : ""; }
+  var URL_SB = meta("supabase-url").replace(/\/+$/, "");
+  var KEY_SB = meta("supabase-anon-key");
+  var DOMINIO = meta("login-dominio") || "prompt-library-torricelli.local";
+  var LOCALE = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  var ANTEPRIMA = !(URL_SB && KEY_SB) && LOCALE; // non collegato e aperto in locale: dati solo nel browser
+  var K_SESSIONE = "pt_sessione", K_TEMA = "pt_tema", K_ANTEPRIMA = "pt_anteprima_prompt", K_REP_ANTEPRIMA = "pt_anteprima_reparti";
+
+  var stato = { sessione: null, reparti: [], prompt: [], filtro: { q: "", stato: "tutti", cat: "" } };
+
+  // ---------- utilità ----------
+  function $(id) { return document.getElementById(id); }
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === "text") el.textContent = v;
+      else if (k === "on") Object.keys(v).forEach(function (ev) { el.addEventListener(ev, v[ev]); });
+      else el.setAttribute(k, v === true ? "" : String(v));
+    });
+    for (var i = 2; i < arguments.length; i++) aggiungi(el, arguments[i]);
+    return el;
+  }
+  function aggiungi(el, c) {
+    if (c === null || c === undefined || c === false) return;
+    if (Array.isArray(c)) { c.forEach(function (x) { aggiungi(el, x); }); return; }
+    el.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  }
+  function ico(nome) {
+    var ns = "http://www.w3.org/2000/svg";
+    var s = document.createElementNS(ns, "svg"); s.setAttribute("class", "ico"); s.setAttribute("aria-hidden", "true");
+    var u = document.createElementNS(ns, "use"); u.setAttribute("href", "#i-" + nome); s.appendChild(u);
+    return s;
+  }
+  function leggi(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function scrivi(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* niente memoria locale */ } }
+  function toast(msg) {
+    var t = $("toast"); t.textContent = ""; aggiungi(t, [ico("check"), msg]); t.classList.add("vis");
+    clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove("vis"); }, 2200);
+  }
+  function mostraErr(id, msg) { var e = $(id); e.textContent = msg || ""; e.classList.toggle("hidden", !msg); }
+  function lista(v) { return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }) : []; }
+  // reparti: r è sempre il nome del reparto (reparti.nome)
+  function infoRep(r) { return stato.reparti.filter(function (x) { return x.nome === r; })[0] || { nome: r }; }
+  function comune(r) { return !!infoRep(r).comune; }
+  function nomePagina(r) { return infoRep(r).etichetta || r; }
+  function slug(r) { return r.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function copia(testo) {
+    function riserva() {
+      var ta = h("textarea", { readonly: true, "aria-hidden": "true" }); ta.value = testo;
+      ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* niente */ }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(testo).catch(riserva); else riserva();
+    toast("Prompt copiato: incollalo in Copilot con Ctrl+V");
+  }
+
+  // ---------- tema ----------
+  function applicaTema(t) { if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme"); }
+  applicaTema(leggi(K_TEMA));
+  $("b-tema").addEventListener("click", function () {
+    var a = document.documentElement.getAttribute("data-theme");
+    var scuro = a === "dark" || (!a && matchMedia("(prefers-color-scheme: dark)").matches);
+    var t = scuro ? "light" : "dark"; applicaTema(t); scrivi(K_TEMA, t);
+  });
+
+  // =====================================================================
+  // ACCESSO AI DATI
+  // Due versioni con gli stessi metodi:
+  //   entra(utente, password) · riprendi() · esci() · reparti() · elenco() · aggiungi(riga) · modifica(id, campi) · elimina(id)
+  // - dbSupabase: Supabase (login e tabella «prompts», via fetch, senza librerie esterne);
+  // - dbLocale: anteprima senza database, i dati restano nel localStorage del browser
+  //   e seguono le stesse regole di visibilità del database.
+  // =====================================================================
+  function profiloDa(meta) {
+    meta = meta || {};
+    var admin = meta.ruolo === "admin";
+    var rep = !admin && typeof meta.reparto === "string" ? meta.reparto : "";
+    return { admin: admin, reparto: rep, nome: admin ? "Amministratore" : rep };
+  }
+  function utenteInMail(u) { u = u.trim().toLowerCase(); return u.indexOf("@") >= 0 ? u : u + "@" + DOMINIO; }
+  function errore(status, msg) { var e = new Error(msg); e.status = status; return e; }
+
+  function dbSupabase() {
+    function api(percorso, opz) {
+      opz = opz || {};
+      var head = { apikey: KEY_SB, "Content-Type": "application/json" };
+      if (stato.sessione && opz.auth !== false) head.Authorization = "Bearer " + stato.sessione.access_token;
+      Object.keys(opz.headers || {}).forEach(function (k) { head[k] = opz.headers[k]; });
+      return fetch(URL_SB + percorso, { method: opz.method || "GET", headers: head, body: opz.body ? JSON.stringify(opz.body) : undefined, credentials: "omit", cache: "no-store" })
+        .then(function (r) {
+          return r.text().then(function (t) {
+            var d = null; try { d = t ? JSON.parse(t) : null; } catch (e) { d = null; }
+            if (!r.ok) throw errore(r.status, (d && (d.msg || d.message || d.error_description || d.error)) || ("Errore " + r.status));
+            return d;
+          });
+        });
+    }
+    function salva(d) {
+      stato.sessione = { access_token: d.access_token, refresh_token: d.refresh_token, scade: Date.now() + (d.expires_in || 3600) * 1000, profilo: profiloDa(d.user && d.user.app_metadata) };
+      scrivi(K_SESSIONE, stato.sessione);
+      return stato.sessione;
+    }
+    // il token dura un'ora: lo rinnova quando mancano meno di due minuti
+    function rinnova() {
+      if (!stato.sessione) return Promise.reject(errore(401, "Accesso scaduto"));
+      if (stato.sessione.scade - Date.now() > 120000) return Promise.resolve();
+      return api("/auth/v1/token?grant_type=refresh_token", { method: "POST", auth: false, body: { refresh_token: stato.sessione.refresh_token } }).then(salva);
+    }
+    function soloUno(d) { if (!Array.isArray(d) || !d.length) throw errore(403, "permesso mancante"); return d[0]; }
+    return {
+      entra: function (utente, pass) {
+        return api("/auth/v1/token?grant_type=password", { method: "POST", auth: false, body: { email: utenteInMail(utente), password: pass } }).then(salva);
+      },
+      riprendi: function () {
+        var s = leggi(K_SESSIONE);
+        if (!s || !s.refresh_token) return Promise.resolve(null);
+        stato.sessione = s;
+        return rinnova().then(function () { return stato.sessione; });
+      },
+      esci: function () {
+        if (stato.sessione) api("/auth/v1/logout", { method: "POST" }).catch(function () {});
+        scrivi(K_SESSIONE, null);
+      },
+      reparti: function () {
+        return rinnova().then(function () { return api("/rest/v1/reparti?select=*&order=ordine.asc,nome.asc"); })
+          .then(function (d) { return Array.isArray(d) ? d : []; });
+      },
+      elenco: function () {
+        return rinnova().then(function () { return api("/rest/v1/prompts?select=*&order=reparto.asc,categoria.asc,ordine.asc,created_at.asc"); })
+          .then(function (d) { return Array.isArray(d) ? d : []; });
+      },
+      aggiungi: function (riga) {
+        return rinnova().then(function () { return api("/rest/v1/prompts", { method: "POST", body: riga, headers: { Prefer: "return=representation" } }); }).then(soloUno);
+      },
+      modifica: function (id, campi) {
+        return rinnova().then(function () { return api("/rest/v1/prompts?id=eq." + encodeURIComponent(id), { method: "PATCH", body: campi, headers: { Prefer: "return=representation" } }); }).then(soloUno);
+      },
+      elimina: function (id) {
+        return rinnova().then(function () { return api("/rest/v1/prompts?id=eq." + encodeURIComponent(id), { method: "DELETE", headers: { Prefer: "return=representation" } }); }).then(soloUno);
+      }
+    };
+  }
+
+  function dbLocale() {
+    function tutti() { return (leggi(K_ANTEPRIMA) || []).filter(function (x) { return x && typeof x.prompt === "string"; }); }
+    function p() { return stato.sessione.profilo; }
+    // stesse regole delle policy del database
+    function repTutti() { var r = leggi(K_REP_ANTEPRIMA); return Array.isArray(r) && r.length ? r : REPARTI_ANTEPRIMA; }
+    function comuneLoc(r) { return repTutti().some(function (x) { return x.nome === r && x.comune; }); }
+    function puoLeggere(x) { return p().admin || comuneLoc(x.reparto) || x.reparto === p().reparto; }
+    function puoScrivere(x) { return p().admin || comuneLoc(x.reparto) || x.reparto === p().reparto; }
+    function puoEliminare(x) { return p().admin || x.reparto === p().reparto; }
+    function trova(id) { var x = tutti().filter(function (y) { return y.id === id; })[0]; if (!x) throw errore(404, "prompt non trovato"); return x; }
+    return {
+      entra: function (utente) {
+        var admin = utente === "Amministratore";
+        stato.sessione = { anteprima: true, profilo: profiloDa(admin ? { ruolo: "admin" } : { ruolo: "reparto", reparto: utente }) };
+        return Promise.resolve(stato.sessione);
+      },
+      riprendi: function () { return Promise.resolve(null); },
+      esci: function () {},
+      repartiAccesso: function () { return repTutti().filter(function (x) { return !x.comune; }).map(function (x) { return x.nome; }); },
+      reparti: function () {
+        return Promise.resolve(repTutti().filter(function (x) { return p().admin || x.comune || x.nome === p().reparto; })
+          .sort(function (a, b) { return a.ordine - b.ordine || a.nome.localeCompare(b.nome); }));
+      },
+      elenco: function () { return Promise.resolve(tutti().filter(puoLeggere)); },
+      aggiungi: function (riga) {
+        return Promise.resolve().then(function () {
+          if (!puoScrivere(riga)) throw errore(403, "permesso mancante");
+          var x = Object.assign({ ordine: 0 }, riga, {
+            id: "anteprima-" + Date.now(), stato: p().admin && riga.stato ? riga.stato : "collega",
+            creato_da: p().admin ? "admin" : p().reparto, created_at: new Date().toISOString()
+          });
+          var d = tutti(); d.push(x); scrivi(K_ANTEPRIMA, d); return x;
+        });
+      },
+      modifica: function (id, campi) {
+        return Promise.resolve().then(function () {
+          var x = trova(id), nuovo = Object.assign({}, x, campi, { updated_at: new Date().toISOString() });
+          if (!puoScrivere(x) || !puoScrivere(nuovo)) throw errore(403, "permesso mancante");
+          if (!p().admin) nuovo.stato = x.stato;
+          scrivi(K_ANTEPRIMA, tutti().map(function (y) { return y.id === id ? nuovo : y; })); return nuovo;
+        });
+      },
+      elimina: function (id) {
+        return Promise.resolve().then(function () {
+          var x = trova(id); if (!puoEliminare(x)) throw errore(403, "permesso mancante");
+          scrivi(K_ANTEPRIMA, tutti().filter(function (y) { return y.id !== id; })); return x;
+        });
+      }
+    };
+  }
+
+  var db = ANTEPRIMA ? dbLocale() : dbSupabase();
+
+  // ---------- schermata di accesso ----------
+  function mostraLogin() {
+    $("v-app").classList.add("hidden"); $("v-login").classList.remove("hidden");
+    if (!ANTEPRIMA && !(URL_SB && KEY_SB)) {
+      $("f-login").classList.add("hidden");
+      mostraErr("login-err", "Il sito non è ancora collegato al database: mancano l'indirizzo Supabase e la chiave pubblica (vedi MANUALE.md).");
+    }
+  }
+  if (ANTEPRIMA) {
+    $("c-mail").classList.add("hidden"); $("c-pass").classList.add("hidden"); $("c-demo").classList.remove("hidden");
+    db.repartiAccesso().concat(["Amministratore"]).forEach(function (r) { $("l-demo").appendChild(h("option", { value: r, text: r })); });
+  }
+  $("f-login").addEventListener("submit", function (e) {
+    e.preventDefault(); mostraErr("login-err", "");
+    if (!ANTEPRIMA && (!$("l-mail").value.trim() || !$("l-pass").value)) { mostraErr("login-err", "Scrivi nome utente e password."); return; }
+    var b = $("b-login"); b.disabled = true; b.textContent = "Accesso in corso…";
+    (ANTEPRIMA ? db.entra($("l-demo").value) : db.entra($("l-mail").value, $("l-pass").value))
+      .then(function () { $("l-pass").value = ""; return avvia(); })
+      .catch(function (err) {
+        stato.sessione = null; scrivi(K_SESSIONE, null);
+        mostraErr("login-err", err.status === 400 ? "Nome utente o password non corretti." : err.status === 429 ? "Troppi tentativi: aspetta qualche minuto e riprova." : "Accesso non riuscito: " + err.message);
+      })
+      .then(function () { b.disabled = false; b.textContent = "Entra"; });
+  });
+  function esci() {
+    db.esci();
+    stato.sessione = null; stato.prompt = []; stato.reparti = [];
+    $("p-rep").textContent = "";
+    mostraLogin();
+  }
+  $("b-esci").addEventListener("click", esci);
+
+  function avvia() {
+    var p = stato.sessione.profilo;
+    if (!p.admin && !p.reparto) {
+      db.esci(); stato.sessione = null;
+      return Promise.reject(new Error("questo account non ha un reparto assegnato: chiedilo all'amministratore."));
+    }
+    return db.reparti().then(function (r) {
+      stato.reparti = r;
+      if (!p.admin && !r.some(function (x) { return x.nome === p.reparto && !x.comune; })) {
+        db.esci(); stato.sessione = null;
+        throw new Error("il reparto «" + p.reparto + "» di questo account non esiste nel database: chiedi all'amministratore.");
+      }
+      return db.elenco();
+    }).then(function (d) {
+      stato.prompt = d;
+      $("v-login").classList.add("hidden"); $("v-app").classList.remove("hidden");
+      $("striscia").classList.toggle("hidden", !ANTEPRIMA);
+      $("chi").textContent = p.nome;
+      disegnaNav(); vai();
+    });
+  }
+  // un errore 401 (accesso scaduto o revocato) riporta alla schermata di accesso
+  function seScaduto(err) { if (err && err.status === 401) { esci(); mostraErr("login-err", "L'accesso è scaduto: rientra."); return true; } return false; }
+
+  // ---------- navigazione ----------
+  function pagine() { // reparti visibili all'account, nell'ordine del menu
+    // il database restituisce già solo quelli visibili (tutti per l'amministratore), in ordine
+    return stato.reparti.map(function (x) { return x.nome; });
+  }
+  function paginaIniziale() { var p = stato.sessione.profilo; return slug(p.reparto || pagine()[0] || "guida"); }
+  function disegnaNav() {
+    var nav = $("nav"); nav.textContent = "";
+    pagine().forEach(function (r) { nav.appendChild(h("a", { href: "#" + slug(r), "data-k": slug(r), text: nomePagina(r) })); });
+  }
+  function vai() {
+    if (!stato.sessione) return;
+    var k = location.hash.slice(1).toLowerCase() || paginaIniziale();
+    var rep = pagine().filter(function (r) { return slug(r) === k; })[0];
+    if (k !== "guida" && !rep) { k = paginaIniziale(); rep = pagine().filter(function (r) { return slug(r) === k; })[0]; }
+    Array.prototype.forEach.call($("nav").children, function (a) { if (a.getAttribute("data-k") === k) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (k === "guida") $("b-guida").setAttribute("aria-current", "page"); else $("b-guida").removeAttribute("aria-current");
+    $("p-guida").classList.toggle("hidden", k !== "guida");
+    $("p-rep").classList.toggle("hidden", k === "guida");
+    if (k !== "guida") { stato.filtro = { q: "", stato: "tutti", cat: "" }; disegnaReparto(rep); }
+    document.title = (k === "guida" ? "Guida" : nomePagina(rep)) + " · Prompt Library Torricelli";
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", vai);
+  $("b-brand").addEventListener("click", function (e) { e.preventDefault(); location.hash = "#" + paginaIniziale(); });
+
+  // ---------- permessi (gli stessi delle policy del database) ----------
+  function puoModificare(x) { var p = stato.sessione.profilo; return p.admin || comune(x.reparto) || x.reparto === p.reparto; }
+  function puoEliminare(x) { var p = stato.sessione.profilo; return p.admin || x.reparto === p.reparto; }
+
+  // ---------- pagina di reparto ----------
+  function disegnaReparto(rep) {
+    var box = $("p-rep"); box.textContent = "";
+    var tutti = stato.prompt.filter(function (x) { return x.reparto === rep; });
+    var cats = []; tutti.forEach(function (x) { if (cats.indexOf(x.categoria) < 0) cats.push(x.categoria); });
+    var conta = function (s) { return tutti.filter(function (x) { return (x.stato || "collega") === s; }).length; };
+
+    box.appendChild(h("div", { class: "rep-head" },
+      h("div", null,
+        h("div", { class: "eyebrow", text: comune(rep) ? "Tutti i reparti" : "Reparto" }),
+        h("h1", { text: nomePagina(rep) }),
+        h("p", { class: "lead", text: infoRep(rep).descrizione || "" })),
+      h("button", { class: "btn btn-p", type: "button", on: { click: function () { apriNuovo(rep); } } }, ico("plus"), "Nuovo prompt")));
+
+    if (!tutti.length) {
+      box.appendChild(h("div", { class: "vuoto" }, h("b", { text: "Non ci sono ancora prompt in questa pagina." }), "Aggiungi il primo con «Nuovo prompt»."));
+      return;
+    }
+
+    var selCat = h("select", { "aria-label": "Categoria", on: { change: function (e) { stato.filtro.cat = e.target.value; elenco(); } } },
+      h("option", { value: "", text: "Tutte le categorie" }), cats.map(function (c) { return h("option", { value: c, text: c }); }));
+    var chips = h("div", { class: "chips", role: "group", "aria-label": "Stato" });
+    [["tutti", "Tutti"], ["pronto", "Pronti"], ["bozza", "Da provare"], ["collega", "Dei colleghi"]].forEach(function (c) {
+      var n = c[0] === "tutti" ? tutti.length : conta(c[0]);
+      if (c[0] !== "tutti" && !n) return;
+      chips.appendChild(h("button", { class: "chip", type: "button", "aria-pressed": String(stato.filtro.stato === c[0]), text: c[1] + " (" + n + ")", on: { click: function () {
+        var me = this; stato.filtro.stato = c[0];
+        Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute("aria-pressed", String(b === me)); });
+        elenco();
+      } } }));
+    });
+    box.appendChild(h("div", { class: "filtri" },
+      h("label", { class: "cerca" }, h("span", { class: "sr", text: "Cerca" }), ico("search"),
+        h("input", { type: "search", placeholder: "Cerca un prompt: parola, documento, strumento…", on: { input: function (e) { stato.filtro.q = e.target.value; elenco(); } } })),
+      selCat, chips));
+    var area = h("div"); box.appendChild(area);
+
+    function elenco() {
+      area.textContent = "";
+      var q = stato.filtro.q.trim().toLowerCase();
+      var vis = tutti.filter(function (x) {
+        if (stato.filtro.stato !== "tutti" && (x.stato || "collega") !== stato.filtro.stato) return false;
+        if (stato.filtro.cat && x.categoria !== stato.filtro.cat) return false;
+        if (!q) return true;
+        return [x.titolo, x.categoria, x.documenti, x.strumento, x.prompt].join(" ").toLowerCase().indexOf(q) >= 0;
+      });
+      if (!vis.length) { area.appendChild(h("div", { class: "vuoto", text: "Nessun prompt corrisponde alla ricerca." })); return; }
+      cats.forEach(function (c) {
+        var dentro = vis.filter(function (x) { return x.categoria === c; });
+        if (!dentro.length) return;
+        var descr = ""; tutti.some(function (x) { if (x.categoria === c && x.categoria_descr) { descr = x.categoria_descr; return true; } return false; });
+        area.appendChild(h("section", { class: "cat" },
+          h("div", { class: "cat-h" }, h("h2", { text: c }), h("span", { class: "n", text: dentro.length + " prompt" })),
+          descr ? h("p", { text: descr }) : null,
+          h("div", { class: "cards" }, dentro.map(scheda))));
+      });
+    }
+    elenco();
+  }
+
+  function bloccoPrompt(etichetta, testo, primario) {
+    return h("div", { class: "blocco" },
+      h("div", { class: "blocco-h" }, h("b", { text: etichetta }),
+        h("button", { class: "btn btn-sm " + (primario ? "btn-p" : "btn-s"), type: "button", on: { click: function () { copia(testo); } } }, ico("copy"), primario ? "Copia prompt" : "Copia")),
+      h("pre", { text: testo }));
+  }
+
+  function scheda(x) {
+    var st = STATI[x.stato] ? x.stato : "collega";
+    var uso = lista(x.come_si_usa);
+    var altri = Array.isArray(x.altri_prompt) ? x.altri_prompt.filter(function (a) { return a && typeof a.testo === "string"; }) : [];
+    var corpo = h("div", { class: "card-b" },
+      st === "collega" ? h("div", { class: "avviso", text: "Prompt aggiunto da un collega: non è ancora stato verificato. Leggilo tutto prima di usarlo." }) : null,
+      st === "bozza" ? h("div", { class: "avviso", text: "Prompt da provare: non è ancora stato usato su un caso reale. Controlla bene il risultato." }) : null,
+      h("dl", { class: "dati" },
+        x.strumento ? [h("dt", { text: "Strumento" }), h("dd", { text: x.strumento })] : null,
+        h("dt", { text: "Documenti da allegare" }), h("dd", { text: x.documenti || "—" })),
+      uso.length ? h("div", null, h("h4", { text: "Come si usa" }), h("ol", null, uso.map(function (u) { return h("li", { text: u }); }))) : null,
+      bloccoPrompt("Prompt", x.prompt || "", true),
+      x.prompt_controllo ? bloccoPrompt("Prompt di controllo · nella stessa chat", x.prompt_controllo, false) : null,
+      altri.map(function (a) { return bloccoPrompt(a.etichetta || "Domanda successiva", a.testo, false); }),
+      x.note ? h("div", { class: "avviso blu", text: x.note }) : null,
+      h("div", { class: "piede-card" },
+        h("span", { text: "Aggiunto" + (x.autore ? " da " + x.autore : "") + (x.creato_da ? " · " + x.creato_da : "") + (x.created_at ? " · " + new Date(x.created_at).toLocaleDateString("it-IT") : "") }),
+        h("span", { class: "piede-azioni" },
+          puoModificare(x) ? h("button", { class: "btn btn-sm btn-s", type: "button", on: { click: function () { apriNuovo(x.reparto, x); } } }, ico("edit"), "Modifica") : null,
+          puoEliminare(x) ? h("button", { class: "btn btn-sm btn-d", type: "button", on: { click: function () { elimina(x); } } }, ico("trash"), "Elimina") : null)));
+
+    return h("details", { class: "card" },
+      h("summary", null,
+        h("div", { class: "t" }, ico("chev"), h("span", { text: x.titolo })),
+        h("div", { class: "azioni" },
+          h("span", { class: "badge " + st, text: STATI[st] }),
+          h("button", { class: "btn btn-p", type: "button", title: "Copia il prompt", on: { click: function (e) { e.preventDefault(); e.stopPropagation(); copia(x.prompt || ""); } } }, ico("copy"), "Copia prompt")),
+        h("div", { class: "meta" },
+          x.strumento ? h("span", null, ico("tool"), x.strumento) : null,
+          x.documenti ? h("span", null, ico("file"), x.documenti.length > 90 ? x.documenti.slice(0, 88) + "…" : x.documenti) : null)),
+      corpo);
+  }
+
+  // ---------- nuovo prompt e modifica (stessa finestra) ----------
+  var dlg = $("dlg-nuovo"), inModifica = null;
+  function apriNuovo(rep, x) {
+    inModifica = x || null;
+    mostraErr("nuovo-err", "");
+    $("f-nuovo").reset(); pulisciErrori(); $("n-altri").open = false;
+    var p = stato.sessione.profilo, sel = $("n-rep"); sel.textContent = "";
+    pagine().forEach(function (r) { sel.appendChild(h("option", { value: r, text: comune(r) ? nomePagina(r) + " (tutti i reparti)" : r })); });
+    sel.value = rep; aggiornaCategorie();
+    sel.disabled = !!x && !p.admin; // solo l'amministratore sposta un prompt in un'altra pagina (regola del database)
+    $("dlg-t").textContent = x ? "Modifica prompt" : "Nuovo prompt";
+    var b = $("b-salva"); b.textContent = ""; aggiungi(b, x ? [ico("check"), "Salva modifiche"] : [ico("plus"), "Aggiungi alla library"]);
+    $("c-sta").classList.toggle("hidden", !p.admin);
+    $("n-sta").value = x ? (x.stato || "collega") : "bozza";
+    if (x) {
+      if (Array.prototype.some.call($("n-cat").options, function (o) { return o.value === x.categoria; })) $("n-cat").value = x.categoria;
+      else { $("n-cat").value = "__nuova"; $("n-catn").value = x.categoria || ""; }
+      $("c-catn").classList.toggle("hidden", $("n-cat").value !== "__nuova");
+      var str = $("n-str");
+      if (x.strumento && !Array.prototype.some.call(str.options, function (o) { return o.value === x.strumento; })) str.appendChild(h("option", { value: x.strumento, text: x.strumento }));
+      if (x.strumento) str.value = x.strumento;
+      $("n-tit").value = x.titolo || ""; $("n-pro").value = x.prompt || ""; $("n-doc").value = x.documenti || "";
+      $("n-uso").value = lista(x.come_si_usa).join("\n");
+      $("n-ctr").value = x.prompt_controllo || ""; $("n-not").value = x.note || ""; $("n-aut").value = x.autore || "";
+      if (lista(x.come_si_usa).length || x.prompt_controllo || x.note) $("n-altri").open = true;
+    }
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+    $("n-tit").focus();
+  }
+  function aggiornaCategorie() {
+    var rep = $("n-rep").value, sel = $("n-cat"); sel.textContent = "";
+    var cats = []; stato.prompt.forEach(function (x) { if (x.reparto === rep && cats.indexOf(x.categoria) < 0) cats.push(x.categoria); });
+    cats.forEach(function (c) { sel.appendChild(h("option", { value: c, text: c })); });
+    sel.appendChild(h("option", { value: "__nuova", text: "Nuova categoria…" }));
+    sel.value = cats.length ? cats[0] : "__nuova";
+    $("c-catn").classList.toggle("hidden", sel.value !== "__nuova");
+  }
+  $("n-rep").addEventListener("change", aggiornaCategorie);
+  $("n-cat").addEventListener("change", function () { $("c-catn").classList.toggle("hidden", $("n-cat").value !== "__nuova"); });
+  function chiudi() { if (dlg.close) dlg.close(); else dlg.removeAttribute("open"); }
+  $("b-chiudi").addEventListener("click", chiudi);
+  $("b-annulla").addEventListener("click", chiudi);
+
+  // errori del modulo: il messaggio compare sotto il campo da correggere
+  function erroreCampo(id, msg) {
+    var el = $(id), c = el.closest(".campo"), m = c.querySelector(".msg-err");
+    if (!m) { m = h("div", { class: "msg-err", id: "err-" + id }); c.appendChild(m); }
+    m.textContent = ""; aggiungi(m, [ico("alert"), h("span", { text: msg })]);
+    c.classList.add("err"); el.setAttribute("aria-invalid", "true"); el.setAttribute("aria-describedby", "err-" + id);
+  }
+  function pulisciCampo(c) {
+    if (!c || !c.classList.contains("err")) return;
+    c.classList.remove("err");
+    var m = c.querySelector(".msg-err"); if (m) c.removeChild(m);
+    Array.prototype.forEach.call(c.querySelectorAll("[aria-invalid]"), function (el) { el.removeAttribute("aria-invalid"); el.removeAttribute("aria-describedby"); });
+  }
+  function pulisciErrori() { Array.prototype.forEach.call($("f-nuovo").querySelectorAll(".campo.err"), pulisciCampo); }
+  function suModifica(e) { if (e.target.closest) pulisciCampo(e.target.closest(".campo")); }
+  $("f-nuovo").addEventListener("input", suModifica);
+  $("f-nuovo").addEventListener("change", suModifica);
+
+  var RX_SENSIBILI = [
+    [/\bIT\d{2}[A-Z]\d{10}[0-9A-Z]{12}\b/i, "un IBAN"],
+    [/\b[A-Z]{6}\d{2}[A-Z]\d{2}[A-Z]\d{3}[A-Z]\b/i, "un codice fiscale"],
+    [/password\s*[:=]/i, "una password"]
+  ];
+  $("f-nuovo").addEventListener("submit", function (e) {
+    e.preventDefault(); mostraErr("nuovo-err", ""); pulisciErrori();
+    var cat = $("n-cat").value === "__nuova" ? $("n-catn").value.trim() : $("n-cat").value;
+    var riga = {
+      reparto: $("n-rep").value, categoria: cat, titolo: $("n-tit").value.trim(),
+      strumento: $("n-str").value, documenti: $("n-doc").value.trim(),
+      come_si_usa: $("n-uso").value.split("\n").map(function (s) { return s.replace(/^\s*(\d+[.)]|-)\s*/, "").trim(); }).filter(Boolean).slice(0, 15),
+      prompt: $("n-pro").value.trim(), prompt_controllo: $("n-ctr").value.trim(),
+      note: $("n-not").value.trim(), autore: $("n-aut").value.trim()
+    };
+    if (stato.sessione.profilo.admin) riga.stato = $("n-sta").value; // per gli altri lo decide il database
+    var errori = [];
+    if (cat.length < 2) errori.push([$("n-cat").value === "__nuova" ? "n-catn" : "n-cat", "Scrivi il nome della nuova categoria (almeno 2 caratteri)."]);
+    if (riga.titolo.length < 3) errori.push(["n-tit", riga.titolo ? "Il titolo è troppo corto: almeno 3 caratteri." : "Scrivi il titolo del prompt."]);
+    if (riga.prompt.length < 10) errori.push(["n-pro", riga.prompt ? "Il prompt è troppo corto: incollalo tutto." : "Incolla qui il testo del prompt."]);
+    ["n-tit", "n-doc", "n-pro", "n-ctr", "n-not"].forEach(function (id) {
+      if (errori.some(function (x) { return x[0] === id; })) return;
+      for (var i = 0; i < RX_SENSIBILI.length; i++) {
+        if (RX_SENSIBILI[i][0].test($(id).value)) { errori.push([id, "Qui sembra esserci " + RX_SENSIBILI[i][1] + ". Al suo posto usa una [parentesi quadra]."]); return; }
+      }
+    });
+    if (errori.length) {
+      errori.forEach(function (x) { erroreCampo(x[0], x[1]); });
+      var primo = $(errori[0][0]);
+      if (primo.closest("#n-altri")) $("n-altri").open = true;
+      primo.focus(); primo.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
+    var x = inModifica, b = $("b-salva"); b.disabled = true;
+    (x ? db.modifica(x.id, riga) : db.aggiungi(riga))
+      .then(function (salvato) {
+        if (x) stato.prompt = stato.prompt.map(function (y) { return y.id === x.id ? salvato : y; });
+        else stato.prompt.push(salvato);
+        chiudi(); toast(x ? "Modifiche salvate" : "Prompt aggiunto: ora lo vedono i colleghi");
+        var k = slug(riga.reparto);
+        if (location.hash.slice(1).toLowerCase() === k) vai(); else location.hash = "#" + k;
+      })
+      .catch(function (err) {
+        if (seScaduto(err)) { chiudi(); return; }
+        mostraErr("nuovo-err", err.status === 403 ? "Non hai il permesso di salvare in questa pagina." : "Il prompt non è stato salvato: " + err.message);
+        $("nuovo-err").scrollIntoView({ block: "center", behavior: "smooth" });
+      })
+      .then(function () { b.disabled = false; });
+  });
+
+  // ---------- finestra di conferma (al posto di confirm/alert del browser) ----------
+  var conf = $("dlg-conf"), confRisposta = null;
+  function chiedi(titolo, msg, etichetta, soloOk) {
+    $("conf-t").textContent = titolo; $("conf-m").textContent = msg; $("conf-si").textContent = etichetta;
+    $("conf-si").className = "btn " + (soloOk ? "btn-p" : "btn-rosso");
+    $("conf-no").classList.toggle("hidden", !!soloOk);
+    if (conf.showModal) conf.showModal(); else conf.setAttribute("open", "");
+    $(soloOk ? "conf-si" : "conf-no").focus(); // con Invio non si elimina per sbaglio
+    return new Promise(function (r) { confRisposta = r; });
+  }
+  function chiudiConf(v) {
+    if (conf.close) conf.close(); else conf.removeAttribute("open");
+    if (confRisposta) { var r = confRisposta; confRisposta = null; r(v); }
+  }
+  $("conf-si").addEventListener("click", function () { chiudiConf(true); });
+  $("conf-no").addEventListener("click", function () { chiudiConf(false); });
+  conf.addEventListener("cancel", function (e) { e.preventDefault(); chiudiConf(false); });
+
+  function elimina(x) {
+    chiedi("Eliminare questo prompt?", "«" + x.titolo + "» sparirà per tutti i colleghi. Non si può annullare.", "Elimina", false)
+      .then(function (si) {
+        if (!si) return;
+        db.elimina(x.id).then(function () {
+          stato.prompt = stato.prompt.filter(function (y) { return y.id !== x.id; });
+          toast("Prompt eliminato"); vai();
+        }).catch(function (err) {
+          if (!seScaduto(err)) chiedi("Prompt non eliminato", "Non è stato possibile eliminare il prompt: " + err.message, "Ho capito", true);
+        });
+      });
+  }
+
+  // ---------- avvio ----------
+  db.riprendi()
+    .then(function (s) { if (s) return avvia(); mostraLogin(); })
+    .catch(function () { esci(); });
+})();
+</script>
+</body>
+</html>

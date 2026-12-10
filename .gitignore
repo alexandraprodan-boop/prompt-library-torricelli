@@ -1,0 +1,6 @@
+# Su GitHub va solo il sito: tutto il resto resta in locale.
+*
+!.gitignore
+!index.html
+!robots.txt
+!.nojekyll
